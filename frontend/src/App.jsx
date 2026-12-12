@@ -61,6 +61,7 @@ function App() {
   const [isSpeaking, setIsSpeaking] = useState(false)
   const [copiedLink, setCopiedLink] = useState(false)
   const [qrDetected, setQrDetected] = useState(false)
+  const [is3D, setIs3D] = useState(false)
   const calculateRoute = useCallback(async (fromLoc, toLoc) => {
     setError('')
     setRouteData(null)
@@ -150,7 +151,6 @@ function App() {
 
     fetchData()
   }, [calculateRoute])
-
   function handlePinClick(locationName) {
     setError('')
     setRouteData(null)
@@ -268,11 +268,14 @@ function App() {
     ? buildTurnDirections(routeData.route, coordinates, t)
     : []
 
-      const activeStartRoom = start || locations[0] || 'Entrance 1'
-  const roomLink = window.location.origin + '/?start=' + encodeURIComponent(activeStartRoom)
+  const activeStartRoom = start || locations[0] || 'Entrance 1'
+  const roomLink =
+    window.location.origin + '/?start=' + encodeURIComponent(activeStartRoom)
   const qrHost = ['https://api', 'qrserver', 'com'].join('.')
-  const qrImageUrl = qrHost + '/v1/create-qr-code/?size=130x130&data=' + encodeURIComponent(roomLink)
-
+  const qrImageUrl =
+    qrHost +
+    '/v1/create-qr-code/?size=130x130&data=' +
+    encodeURIComponent(roomLink)
   return (
     <main className="app-container">
       <header className="app-header">
@@ -312,10 +315,17 @@ function App() {
             <span>
               <i className="dot dest"></i> Destination
             </span>
+            <button
+              type="button"
+              className="view-toggle-btn"
+              onClick={() => setIs3D(!is3D)}
+            >
+              {is3D ? '🗺️ 2D Flat' : '🧊 3D View'}
+            </button>
           </div>
         </div>
 
-        <div className="floor-plan-image-wrap">
+        <div className={`floor-plan-image-wrap ${is3D ? 'mode-3d' : ''}`}>
           <img
             src={floorPlan}
             alt="College Ground Floor Plan"
